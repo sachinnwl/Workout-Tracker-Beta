@@ -1,0 +1,54 @@
+name: Publish Self-Hosted OTA Bundle
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-ota:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Package web bundle.zip & update ota-manifest.json
+        run: |
+          mkdir -p dist_ota
+          cp index.html dist_ota/
+          [ -f sw.js ] && cp sw.js dist_ota/
+          [ -f manifest.json ] && cp manifest.json dist_ota/
+          [ -f icon-192.png ] && cp icon-192.png dist_ota/
+          [ -f icon-512.png ] && cp icon-512.png dist_ota/
+          (cd dist_ota && zip -r ../bundle.zip .)
+          VER=$(grep -oP "const APP_VERSION = '\K[^']+" index.html | head -n 1)
+          echo "Detected APP_VERSION=$VER"
+          cat <<EOF > ota-manifest.json
+          {
+            "version": "${VER:-v7.0-NYE}",
+            "url": "https://github.com/${{ github.repository }}/releases/download/ota-latest/bundle.zip",
+            "updatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+
+      - name: Upload bundle.zip to ota-latest Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ota-latest
+          name: Workout Tracker OTA Bundle (Latest)
+          files: bundle.zip
+          make_latest: false
+
+      - name: Commit updated ota-manifest.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ota-manifest.json
+          git diff --cached --quiet || git commit -m "chore(ota): update ota-manifest.json"
+          git push
