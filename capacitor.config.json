@@ -1,0 +1,18 @@
+{
+  "appId": "com.sachinnwl.workouttracker",
+  "appName": "Workout Tracker",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LiveUpdate": {
+      "readyTimeout": 10000,
+      "autoBlockRolledBackBundles": true,
+      "autoDeleteBundles": true
+    },
+    "LocalNotifications": {
+      "iconColor": "#22c55e"
+    }
+  }
+}
