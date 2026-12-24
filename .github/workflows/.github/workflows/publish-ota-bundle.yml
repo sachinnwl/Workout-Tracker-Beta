@@ -16,7 +16,7 @@ jobs:
   publish-ota:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Package web bundle.zip & update ota-manifest.json
         run: |
