@@ -684,7 +684,7 @@
     }
 
 
-    /* v7.0.3-NYE: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
+    /* v7.0.4-NYE: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
     .rpg-hud {
       background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
       border: 1px solid rgba(125,211,252,0.35);
@@ -710,7 +710,7 @@
     .backup-meta-tag { font-size: 11px; color: #94a3b8; margin-top: 3px; }
     .app-shell { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
 
-    /* v7.0.3-NYE: Rest chip active state, inline title lock & toast undo */
+    /* v7.0.4-NYE: Rest chip active state, inline title lock & toast undo */
     .rest-toggle-btn.active-preset { border-color: rgba(34,197,94,0.65); background: var(--green-dim); color: #bbf7d0; }
     .toast-undo-btn {
       margin-left: 10px; background: #052e16; color: #86efac;
@@ -718,7 +718,7 @@
       padding: 2px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
 
-    /* v7.0.3-NYE: Final polish, accessibility & QoL */
+    /* v7.0.4-NYE: Final polish, accessibility & QoL */
     .live-stat, .rpg-rank-pill, .ex-meta, .badge, .hist-row strong { font-variant-numeric: tabular-nums; }
     .check-btn, .icon-btn, .set-del-btn { min-width: 44px; min-height: 44px; }
     .ex-best-pill {
@@ -740,7 +740,7 @@
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
 
-    /* v7.0.3-NYE: Bug fixes, mobile grid overflow fix, Light theme contrast & Wake Lock */
+    /* v7.0.4-NYE: Bug fixes, mobile grid overflow fix, Light theme contrast & Wake Lock */
     .set-header-row-v615, .set-row-v615 {
       grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 52px 44px;
       gap: 4px;
@@ -829,7 +829,7 @@
     body[data-theme="light"] .delta-good { color: #15803d; }
     body[data-theme="light"] .delta-warn { color: #b45309; }
 
-    /* === v7.0.3-NYE: Unified Theme Variables, 4 New Trendy Themes, Glass UI, UI Fixes & GPU Animations === */
+    /* === v7.0.4-NYE: Unified Theme Variables, 4 New Trendy Themes, Glass UI, UI Fixes & GPU Animations === */
     :root {
       --header-bg: rgba(11, 16, 32, 0.80);
       --nav-bg: rgba(11, 16, 32, 0.88);
@@ -1153,7 +1153,7 @@
     body[data-theme="sunset"] #wtLiveSyncPill,
     body[data-theme="iron"] #wtLiveSyncPill { color: var(--text) !important; border-color: var(--green) !important; }
 
-    /* === v7.0.3-NYE: Nav pill stacking, themed Rest Bar & dynamic mobile viewport === */
+    /* === v7.0.4-NYE: Nav pill stacking, themed Rest Bar & dynamic mobile viewport === */
     html, body { min-height: 100vh; min-height: 100dvh; }
     .modal-sheet { max-height: 90vh; max-height: 90dvh; }
     .nav-btn { isolation: isolate; }
@@ -1167,7 +1167,7 @@
     .rest-timer-time { color: var(--blue) !important; }
     body[data-theme="light"] .rest-timer-bar { background: rgba(255,255,255,0.96) !important; }
 
-    /* === v7.0.3-NYE: Streaks, Daily Quests, Trophy Room, Confetti, Flex Card & NY 2027 Banner === */
+    /* === v7.0.4-NYE: Streaks, Daily Quests, Trophy Room, Confetti, Flex Card & NY 2027 Banner === */
     #wtConfettiCanvas {
       position: fixed; inset: 0; width: 100%; height: 100%;
       pointer-events: none; z-index: 140; display: none;
@@ -1269,7 +1269,7 @@
       .trophy-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
-    /* === v7.0.3-NYE: Pro UI Alignment & Symmetry Pass === */
+    /* === v7.0.4-NYE: Pro UI Alignment & Symmetry Pass === */
     .header-actions { align-items: center; }
     .header-actions .pill-btn, #wtLiveSyncPill {
       height: 32px; display: inline-flex; align-items: center; justify-content: center;
@@ -1354,7 +1354,7 @@
       display: inline-flex; align-items: center; justify-content: center;
     }
 
-    /* === v7.0.3-NYE: Pro Designer Overhaul & 60fps Android WebView Performance === */
+    /* === v7.0.4-NYE: Pro Designer Overhaul & 60fps Android WebView Performance === */
     /* Eliminate scroll-jank from fixed background & heavy backdrop-filter blurs */
     body {
       background: var(--bg) !important;
@@ -1448,6 +1448,24 @@
     .rpg-hud { border-radius: 16px; padding: 12px 14px; }
     .primary-btn { border-radius: 13px; font-weight: 800; letter-spacing: -0.01em; }
     .secondary-btn { border-radius: 11px; }
+
+    /* === v7.0.4-NYE: Edge-to-Edge Status Bar Safe-Area Clearance === */
+    :root { --wt-safe-top: 0px; --wt-safe-bottom: 0px; }
+    header {
+      padding-top: calc(11px + max(env(safe-area-inset-top, 0px), var(--wt-safe-top, 0px))) !important;
+      padding-bottom: 11px !important;
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+    }
+    .intro-overlay {
+      padding-top: calc(20px + max(env(safe-area-inset-top, 0px), var(--wt-safe-top, 0px))) !important;
+    }
+    #wtCelebrateBanner {
+      top: calc(14px + max(env(safe-area-inset-top, 0px), var(--wt-safe-top, 0px))) !important;
+    }
+    nav.bottom-nav {
+      padding-bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--wt-safe-bottom, 0px))) !important;
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
@@ -1466,6 +1484,17 @@
       if (t !== 'dark') document.body.setAttribute('data-theme', t);
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', m[t]);
+      var cap = window.Capacitor;
+      if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+        var probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;top:0;left:0;height:env(safe-area-inset-top,0px);width:0;visibility:hidden;pointer-events:none;';
+        document.body.appendChild(probe);
+        var measuredTop = probe.getBoundingClientRect().height || 0;
+        probe.remove();
+        if (measuredTop < 12) {
+          document.documentElement.style.setProperty('--wt-safe-top', '34px');
+        }
+      }
     } catch (e) {}
   })();
 </script>
@@ -1533,7 +1562,7 @@
       <div class="header-actions">
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data&nbsp;/&nbsp;Plan</button>
-        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v7.0.3</span>
+        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v7.0.4</span>
       </div>
     </header>
 
@@ -1826,7 +1855,7 @@
           <div id="monthlyTransformBox"></div>
         </div>
 
-        <!-- TROPHY ROOM / ACHIEVEMENT BADGES (v7.0.3-NYE) -->
+        <!-- TROPHY ROOM / ACHIEVEMENT BADGES (v7.0.4-NYE) -->
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">🏅 Trophy Room (Achievements)</h3>
@@ -1984,7 +2013,7 @@
           <button class="pill-btn" id="toggleRestSoundBtn" type="button">ON</button>
         </div>
         <div class="backup-meta-tag" id="storageQuotaLine">Storage: calculating...</div>
-        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v7.0.3-NYE • sw: workout-tracker-pwa-v7.0.3</div>
+        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v7.0.4-NYE • sw: workout-tracker-pwa-v7.0.4</div>
         <div class="backup-meta-tag" id="capNativeStatusLine">Runtime: Browser PWA</div>
         <div class="backup-meta-tag" id="modalBackupStale">Last backup: never</div>
       </div>
@@ -2031,15 +2060,15 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v7.0.3-NYE</span>
+          <span class="badge" id="appVersionBadge">v7.0.4-NYE</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v7.0.3-NYE. Updates never touch your workouts or selfies.
+          Running built-in v7.0.4-NYE. Updates never touch your workouts or selfies.
         </div>
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v7.0.3-NYE</span>
+            <span class="badge" id="currentChangelogVer">v7.0.4-NYE</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -2210,7 +2239,7 @@
     </div>
   </div>
 
-  <!-- GYM FLEX CARD PNG MODAL (v7.0.3-NYE) -->
+  <!-- GYM FLEX CARD PNG MODAL (v7.0.4-NYE) -->
   <div class="modal-backdrop" id="flexCardModal">
     <div class="modal-sheet">
       <div class="card-header">
@@ -2244,11 +2273,11 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v7.0.3-NYE';
+      const APP_VERSION = 'v7.0.4-NYE';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Seamless System Bars: Native Android status bar & bottom navigation bar now blend directly with all 9 app themes (no more white bars)',
-        'Dynamic Theme Sync: Switching themes (Slate, Light, Earth, Monarch, etc.) automatically updates the phone status bar color & icon contrast'
+        'Status Bar Safe-Area Fix: Header & top controls now sit cleanly below the Android status bar (clock/battery) while keeping the seamless edge-to-edge dark look',
+        'Smart Android Inset Fallback: Auto-detects safe-area-inset-top on Capacitor Android so buttons are never overlapped on any screen or notch'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -6191,7 +6220,7 @@
       }
       redirectToCurrentDay();
 
-      // === v7.0.3-NYE PRESETS, RPG XP & QoL ENGINE ===
+      // === v7.0.4-NYE PRESETS, RPG XP & QoL ENGINE ===
       const PRESET_CATALOG = {
         ppl_6day: {
           id: 'ppl_6day',
@@ -6702,7 +6731,7 @@
       });
 
 
-      // === v7.0.3-NYE QoL ENHANCEMENTS ===
+      // === v7.0.4-NYE QoL ENHANCEMENTS ===
       let lastUndoSnapshot = null;
       function saveUndoSnapshot() {
         try {
@@ -6776,7 +6805,7 @@
       }
 
 
-      // === v7.0.3-NYE FINAL QoL, SAFETY & ACCESSIBILITY ENGINE ===
+      // === v7.0.4-NYE FINAL QoL, SAFETY & ACCESSIBILITY ENGINE ===
       if (state.schemaVersion === undefined) state.schemaVersion = 700;
       if (state.restSoundEnabled === undefined) state.restSoundEnabled = false;
       if (!Array.isArray(state.recentSwaps)) state.recentSwaps = ['45° Back Extensions', 'Cable Fly (Mid)', 'Dumbbell Lateral Raises', 'Incline DB Press'];
@@ -6923,7 +6952,7 @@
           showToast(state.restSoundEnabled ? 'Rest chime ON' : 'Rest vibrate-only (silent)');
         });
       }
-      // === v7.0.3-NYE WALL-CLOCK TIMERS, WAKE LOCK, DYNAMIC PRESETS, SHARE BACKUP & UNDO ===
+      // === v7.0.4-NYE WALL-CLOCK TIMERS, WAKE LOCK, DYNAMIC PRESETS, SHARE BACKUP & UNDO ===
       // 1. Wall-clock Rest Timer (no drift when screen locks or app backgrounds)
       let restTimerEndAt = 0;
       startRestTimer = function(sec) {
@@ -7349,7 +7378,7 @@
 
 
       // =========================================================================
-      // === v7.0.3-NYE: CAPACITOR NATIVE BRIDGE, STREAKS, QUESTS, TROPHIES & FLEX CARD ===
+      // === v7.0.4-NYE: CAPACITOR NATIVE BRIDGE, STREAKS, QUESTS, TROPHIES & FLEX CARD ===
       // =========================================================================
       const OTA_MANIFEST_URL = 'https://raw.githubusercontent.com/sachinnwl/Workout-Tracker-Beta/refs/heads/main/ota-manifest.json';
 
@@ -8122,7 +8151,7 @@
       // Boot milestone baseline silently before first render
       checkAndCelebrateMilestones();
 
-      // Final single renderToday with v7.0.3-NYE active
+      // Final single renderToday with v7.0.4-NYE active
       renderToday();
 
       renderChat();
