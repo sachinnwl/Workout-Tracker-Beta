@@ -32,21 +32,22 @@ jobs:
       - name: Patch Android system bars (dark status & navigation bars)
         run: |
           node -e '
-          const fs = require("fs");
-          const p = "android/app/src/main/res/values/styles.xml";
-          if (fs.existsSync(p)) {
-            let xml = fs.readFileSync(p, "utf8");
-            const patch = `
-        <item name="android:statusBarColor">#0b1020</item>
-        <item name="android:navigationBarColor">#0b1020</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:windowBackground">#0b1020</item>
-    </style>`;
-            xml = xml.replace(/<\/style>/, patch);
-            fs.writeFileSync(p, xml, "utf8");
-            console.log("Patched styles.xml for dark system bars.");
-          }
+            const fs = require("fs");
+            const p = "android/app/src/main/res/values/styles.xml";
+            if (fs.existsSync(p)) {
+              let xml = fs.readFileSync(p, "utf8");
+              const items = [
+                "        <item name=\"android:statusBarColor\">#0b1020</item>",
+                "        <item name=\"android:navigationBarColor\">#0b1020</item>",
+                "        <item name=\"android:windowLightStatusBar\">false</item>",
+                "        <item name=\"android:windowLightNavigationBar\">false</item>",
+                "        <item name=\"android:windowBackground\">#0b1020</item>",
+                "    </style>"
+              ].join("\n");
+              xml = xml.replace(/<\/style>/, items);
+              fs.writeFileSync(p, xml, "utf8");
+              console.log("Patched styles.xml for dark system bars.");
+            }
           '
 
       - name: Build Android APK
