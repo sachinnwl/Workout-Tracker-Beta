@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workout-tracker-pwa-v7.0.1';
+const CACHE_NAME = 'workout-tracker-pwa-v7.0.2';
 const ASSETS = ['./', './index.html', './manifest.json'];
 const NET_TIMEOUT_MS = 3500;
 

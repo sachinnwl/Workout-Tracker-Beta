@@ -684,7 +684,7 @@
     }
 
 
-    /* v7.0.1-NYE: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
+    /* v7.0.2-NYE: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
     .rpg-hud {
       background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
       border: 1px solid rgba(125,211,252,0.35);
@@ -710,7 +710,7 @@
     .backup-meta-tag { font-size: 11px; color: #94a3b8; margin-top: 3px; }
     .app-shell { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
 
-    /* v7.0.1-NYE: Rest chip active state, inline title lock & toast undo */
+    /* v7.0.2-NYE: Rest chip active state, inline title lock & toast undo */
     .rest-toggle-btn.active-preset { border-color: rgba(34,197,94,0.65); background: var(--green-dim); color: #bbf7d0; }
     .toast-undo-btn {
       margin-left: 10px; background: #052e16; color: #86efac;
@@ -718,7 +718,7 @@
       padding: 2px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
 
-    /* v7.0.1-NYE: Final polish, accessibility & QoL */
+    /* v7.0.2-NYE: Final polish, accessibility & QoL */
     .live-stat, .rpg-rank-pill, .ex-meta, .badge, .hist-row strong { font-variant-numeric: tabular-nums; }
     .check-btn, .icon-btn, .set-del-btn { min-width: 44px; min-height: 44px; }
     .ex-best-pill {
@@ -740,7 +740,7 @@
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
 
-    /* v7.0.1-NYE: Bug fixes, mobile grid overflow fix, Light theme contrast & Wake Lock */
+    /* v7.0.2-NYE: Bug fixes, mobile grid overflow fix, Light theme contrast & Wake Lock */
     .set-header-row-v615, .set-row-v615 {
       grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 52px 44px;
       gap: 4px;
@@ -829,7 +829,7 @@
     body[data-theme="light"] .delta-good { color: #15803d; }
     body[data-theme="light"] .delta-warn { color: #b45309; }
 
-    /* === v7.0.1-NYE: Unified Theme Variables, 4 New Trendy Themes, Glass UI, UI Fixes & GPU Animations === */
+    /* === v7.0.2-NYE: Unified Theme Variables, 4 New Trendy Themes, Glass UI, UI Fixes & GPU Animations === */
     :root {
       --header-bg: rgba(11, 16, 32, 0.80);
       --nav-bg: rgba(11, 16, 32, 0.88);
@@ -1153,7 +1153,7 @@
     body[data-theme="sunset"] #wtLiveSyncPill,
     body[data-theme="iron"] #wtLiveSyncPill { color: var(--text) !important; border-color: var(--green) !important; }
 
-    /* === v7.0.1-NYE: Nav pill stacking, themed Rest Bar & dynamic mobile viewport === */
+    /* === v7.0.2-NYE: Nav pill stacking, themed Rest Bar & dynamic mobile viewport === */
     html, body { min-height: 100vh; min-height: 100dvh; }
     .modal-sheet { max-height: 90vh; max-height: 90dvh; }
     .nav-btn { isolation: isolate; }
@@ -1167,7 +1167,7 @@
     .rest-timer-time { color: var(--blue) !important; }
     body[data-theme="light"] .rest-timer-bar { background: rgba(255,255,255,0.96) !important; }
 
-    /* === v7.0.1-NYE: Streaks, Daily Quests, Trophy Room, Confetti, Flex Card & NY 2027 Banner === */
+    /* === v7.0.2-NYE: Streaks, Daily Quests, Trophy Room, Confetti, Flex Card & NY 2027 Banner === */
     #wtConfettiCanvas {
       position: fixed; inset: 0; width: 100%; height: 100%;
       pointer-events: none; z-index: 140; display: none;
@@ -1269,7 +1269,7 @@
       .trophy-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
-    /* === v7.0.1-NYE: Pro UI Alignment & Symmetry Pass === */
+    /* === v7.0.2-NYE: Pro UI Alignment & Symmetry Pass === */
     .header-actions { align-items: center; }
     .header-actions .pill-btn, #wtLiveSyncPill {
       height: 32px; display: inline-flex; align-items: center; justify-content: center;
@@ -1353,6 +1353,101 @@
       height: 32px; padding: 0 9px; border-radius: 9px;
       display: inline-flex; align-items: center; justify-content: center;
     }
+
+    /* === v7.0.2-NYE: Pro Designer Overhaul & 60fps Android WebView Performance === */
+    /* Eliminate scroll-jank from fixed background & heavy backdrop-filter blurs */
+    body {
+      background: var(--bg) !important;
+      background-image: var(--bg-glow) !important;
+      background-repeat: no-repeat !important;
+      background-attachment: scroll !important;
+      background-size: 100% 340px !important;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    header, nav.bottom-nav, .rest-timer-bar, .modal-backdrop {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    header {
+      background: var(--bg) !important;
+      border-bottom: 1px solid var(--border);
+      padding: 11px 14px;
+    }
+    nav.bottom-nav {
+      background: var(--bg2) !important;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.28);
+    }
+    body[data-theme="light"] nav.bottom-nav {
+      background: #ffffff !important;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    /* Refined Typography & Elevated Card System */
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .card {
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 13px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    }
+    body[data-theme="light"] .card {
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .card-title { font-size: 15px; font-weight: 800; letter-spacing: -0.015em; }
+    .split-banner {
+      border-radius: 15px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .split-banner h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+
+    /* Native-Style Bottom Sheet Drag Handle */
+    .modal-sheet {
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 12px 16px 28px;
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.45);
+    }
+    .modal-sheet::before {
+      content: '';
+      display: block;
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--muted);
+      opacity: 0.35;
+      margin: 0 auto 12px;
+    }
+
+    /* Crisp Exercise Cards & Input Polish */
+    .ex-item {
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 9px;
+      border: 1px solid var(--border);
+    }
+    .ex-item.done {
+      border-left: 3.5px solid var(--green);
+    }
+    .ex-name { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .ex-meta { font-size: 12px; margin-top: 3px; }
+    .kpi {
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .kpi .label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi .val { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; margin-top: 3px; }
+    .rpg-hud { border-radius: 16px; padding: 12px 14px; }
+    .primary-btn { border-radius: 13px; font-weight: 800; letter-spacing: -0.01em; }
+    .secondary-btn { border-radius: 11px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
@@ -1438,7 +1533,7 @@
       <div class="header-actions">
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data&nbsp;/&nbsp;Plan</button>
-        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v7.0.1</span>
+        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v7.0.2</span>
       </div>
     </header>
 
@@ -1731,7 +1826,7 @@
           <div id="monthlyTransformBox"></div>
         </div>
 
-        <!-- TROPHY ROOM / ACHIEVEMENT BADGES (v7.0.1-NYE) -->
+        <!-- TROPHY ROOM / ACHIEVEMENT BADGES (v7.0.2-NYE) -->
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">🏅 Trophy Room (Achievements)</h3>
@@ -1889,7 +1984,7 @@
           <button class="pill-btn" id="toggleRestSoundBtn" type="button">ON</button>
         </div>
         <div class="backup-meta-tag" id="storageQuotaLine">Storage: calculating...</div>
-        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v7.0.1-NYE • sw: workout-tracker-pwa-v7.0.1</div>
+        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v7.0.2-NYE • sw: workout-tracker-pwa-v7.0.2</div>
         <div class="backup-meta-tag" id="capNativeStatusLine">Runtime: Browser PWA</div>
         <div class="backup-meta-tag" id="modalBackupStale">Last backup: never</div>
       </div>
@@ -1936,15 +2031,15 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v7.0.1-NYE</span>
+          <span class="badge" id="appVersionBadge">v7.0.2-NYE</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v7.0.1-NYE. Updates never touch your workouts or selfies.
+          Running built-in v7.0.2-NYE. Updates never touch your workouts or selfies.
         </div>
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v7.0.1-NYE</span>
+            <span class="badge" id="currentChangelogVer">v7.0.2-NYE</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -2115,7 +2210,7 @@
     </div>
   </div>
 
-  <!-- GYM FLEX CARD PNG MODAL (v7.0.1-NYE) -->
+  <!-- GYM FLEX CARD PNG MODAL (v7.0.2-NYE) -->
   <div class="modal-backdrop" id="flexCardModal">
     <div class="modal-sheet">
       <div class="card-header">
@@ -2149,12 +2244,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v7.0.1-NYE';
+      const APP_VERSION = 'v7.0.2-NYE';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Pro UI Polish: Unified 40px height & alignment for Date Picker, Prev/Next arrows & Today button; balanced single-row QoL toolbar; uniform button heights across Header, Live Bar & Exercise Cards',
-        'Calculator Fixes: Plate Calculator now supports 0 kg bar (machines/sleds) & shows exact loaded weight; Warm-up Calculator deduplicates ramp-up sets cleanly',
-        'OTA Update Ready: Dynamic GitHub OTA manifest resolution for Workout-Tracker-Beta & main repos'
+        'Pro Designer UI Overhaul: Crisp 3-tier surface system, native bottom-sheet drag handles, refined typography & spacing across all 9 themes',
+        'Zero-Lag 60fps Performance: Removed heavy backdrop-filter blurs & fixed background repaints that caused Android WebView scroll jank',
+        'Sunday Selfie Fix: Rebuilt photo processor with low-memory ObjectURL/createImageBitmap pipeline, dark canvas fill, error handling & instant preview refresh (no more black screen on large phone photos)'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -5425,30 +5520,79 @@
       document.getElementById('sundaySelfieInput').addEventListener('change', function(e) {
         var file = e.target.files && e.target.files[0];
         if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function(ev) {
-          var img = new Image();
-          img.onload = function() {
-            var maxSide = 480;
-            var w = img.width, h = img.height;
+        showToast('Processing selfie...');
+        function finalizeBitmapOrImg(srcObj, w0, h0, cleanupFn) {
+          try {
+            var maxSide = 640;
+            var w = w0 || 480, h = h0 || 480;
             if (w > maxSide || h > maxSide) {
-              if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
-              else { w = Math.round(w * maxSide / h); h = maxSide; }
+              if (w > h) { h = Math.max(1, Math.round(h * maxSide / w)); w = maxSide; }
+              else { w = Math.max(1, Math.round(w * maxSide / h)); h = maxSide; }
             }
             var canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
             var ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            var compressed = canvas.toDataURL('image/jpeg', 0.68);
+            ctx.fillStyle = '#0b1020';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(srcObj, 0, 0, w, h);
+            var compressed = canvas.toDataURL('image/jpeg', 0.72);
+            if (!compressed || compressed.length < 100) {
+              showToast('Could not encode photo — try a JPG/PNG');
+              if (cleanupFn) cleanupFn();
+              return;
+            }
             var rec = ensureDay(currentDate);
             rec.selfie = { dataUrl: compressed, date: currentDate };
             saveState();
             updateSundayMeasurePreview(rec);
-            showToast('Sunday selfie saved (' + currentDate + ')!');
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+            renderToday();
+            showToast('Selfie saved (' + currentDate + ')!');
+          } catch (err) {
+            showToast('Photo processing failed — try a smaller image');
+          } finally {
+            if (cleanupFn) cleanupFn();
+          }
+        }
+        function fallbackLoadViaObjectUrl() {
+          var objUrl = null;
+          try { objUrl = URL.createObjectURL(file); } catch (err) {}
+          if (objUrl) {
+            var img = new Image();
+            img.onload = function() {
+              finalizeBitmapOrImg(img, img.naturalWidth || img.width, img.naturalHeight || img.height, function() {
+                try { URL.revokeObjectURL(objUrl); } catch (ex) {}
+              });
+            };
+            img.onerror = function() {
+              try { URL.revokeObjectURL(objUrl); } catch (ex) {}
+              showToast('Unsupported image format — use JPG or PNG');
+            };
+            img.src = objUrl;
+          } else {
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+              var img2 = new Image();
+              img2.onload = function() {
+                finalizeBitmapOrImg(img2, img2.naturalWidth || img2.width, img2.naturalHeight || img2.height, null);
+              };
+              img2.onerror = function() { showToast('Unsupported image format — use JPG or PNG'); };
+              img2.src = ev.target.result;
+            };
+            reader.onerror = function() { showToast('Could not read photo file'); };
+            reader.readAsDataURL(file);
+          }
+        }
+        if (typeof createImageBitmap === 'function') {
+          createImageBitmap(file).then(function(bmp) {
+            finalizeBitmapOrImg(bmp, bmp.width, bmp.height, function() {
+              try { if (bmp.close) bmp.close(); } catch (ex) {}
+            });
+          }).catch(function() {
+            fallbackLoadViaObjectUrl();
+          });
+        } else {
+          fallbackLoadViaObjectUrl();
+        }
         e.target.value = '';
       });
 
@@ -6040,7 +6184,7 @@
       }
       redirectToCurrentDay();
 
-      // === v7.0.1-NYE PRESETS, RPG XP & QoL ENGINE ===
+      // === v7.0.2-NYE PRESETS, RPG XP & QoL ENGINE ===
       const PRESET_CATALOG = {
         ppl_6day: {
           id: 'ppl_6day',
@@ -6551,7 +6695,7 @@
       });
 
 
-      // === v7.0.1-NYE QoL ENHANCEMENTS ===
+      // === v7.0.2-NYE QoL ENHANCEMENTS ===
       let lastUndoSnapshot = null;
       function saveUndoSnapshot() {
         try {
@@ -6625,7 +6769,7 @@
       }
 
 
-      // === v7.0.1-NYE FINAL QoL, SAFETY & ACCESSIBILITY ENGINE ===
+      // === v7.0.2-NYE FINAL QoL, SAFETY & ACCESSIBILITY ENGINE ===
       if (state.schemaVersion === undefined) state.schemaVersion = 700;
       if (state.restSoundEnabled === undefined) state.restSoundEnabled = false;
       if (!Array.isArray(state.recentSwaps)) state.recentSwaps = ['45° Back Extensions', 'Cable Fly (Mid)', 'Dumbbell Lateral Raises', 'Incline DB Press'];
@@ -6772,7 +6916,7 @@
           showToast(state.restSoundEnabled ? 'Rest chime ON' : 'Rest vibrate-only (silent)');
         });
       }
-      // === v7.0.1-NYE WALL-CLOCK TIMERS, WAKE LOCK, DYNAMIC PRESETS, SHARE BACKUP & UNDO ===
+      // === v7.0.2-NYE WALL-CLOCK TIMERS, WAKE LOCK, DYNAMIC PRESETS, SHARE BACKUP & UNDO ===
       // 1. Wall-clock Rest Timer (no drift when screen locks or app backgrounds)
       let restTimerEndAt = 0;
       startRestTimer = function(sec) {
@@ -7198,7 +7342,7 @@
 
 
       // =========================================================================
-      // === v7.0.1-NYE: CAPACITOR NATIVE BRIDGE, STREAKS, QUESTS, TROPHIES & FLEX CARD ===
+      // === v7.0.2-NYE: CAPACITOR NATIVE BRIDGE, STREAKS, QUESTS, TROPHIES & FLEX CARD ===
       // =========================================================================
       const OTA_MANIFEST_URL = 'https://raw.githubusercontent.com/sachinnwl/Workout-Tracker-Beta/refs/heads/main/ota-manifest.json';
 
@@ -7971,7 +8115,7 @@
       // Boot milestone baseline silently before first render
       checkAndCelebrateMilestones();
 
-      // Final single renderToday with v7.0.1-NYE active
+      // Final single renderToday with v7.0.2-NYE active
       renderToday();
 
       renderChat();
