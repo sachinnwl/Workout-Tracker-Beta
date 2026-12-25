@@ -684,7 +684,7 @@
     }
 
 
-    /* v7.0-NYE: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
+    /* v7.0.1-NYE: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
     .rpg-hud {
       background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
       border: 1px solid rgba(125,211,252,0.35);
@@ -710,7 +710,7 @@
     .backup-meta-tag { font-size: 11px; color: #94a3b8; margin-top: 3px; }
     .app-shell { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
 
-    /* v7.0-NYE: Rest chip active state, inline title lock & toast undo */
+    /* v7.0.1-NYE: Rest chip active state, inline title lock & toast undo */
     .rest-toggle-btn.active-preset { border-color: rgba(34,197,94,0.65); background: var(--green-dim); color: #bbf7d0; }
     .toast-undo-btn {
       margin-left: 10px; background: #052e16; color: #86efac;
@@ -718,7 +718,7 @@
       padding: 2px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
 
-    /* v7.0-NYE: Final polish, accessibility & QoL */
+    /* v7.0.1-NYE: Final polish, accessibility & QoL */
     .live-stat, .rpg-rank-pill, .ex-meta, .badge, .hist-row strong { font-variant-numeric: tabular-nums; }
     .check-btn, .icon-btn, .set-del-btn { min-width: 44px; min-height: 44px; }
     .ex-best-pill {
@@ -740,7 +740,7 @@
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
 
-    /* v7.0-NYE: Bug fixes, mobile grid overflow fix, Light theme contrast & Wake Lock */
+    /* v7.0.1-NYE: Bug fixes, mobile grid overflow fix, Light theme contrast & Wake Lock */
     .set-header-row-v615, .set-row-v615 {
       grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 52px 44px;
       gap: 4px;
@@ -829,7 +829,7 @@
     body[data-theme="light"] .delta-good { color: #15803d; }
     body[data-theme="light"] .delta-warn { color: #b45309; }
 
-    /* === v7.0-NYE: Unified Theme Variables, 4 New Trendy Themes, Glass UI, UI Fixes & GPU Animations === */
+    /* === v7.0.1-NYE: Unified Theme Variables, 4 New Trendy Themes, Glass UI, UI Fixes & GPU Animations === */
     :root {
       --header-bg: rgba(11, 16, 32, 0.80);
       --nav-bg: rgba(11, 16, 32, 0.88);
@@ -1153,7 +1153,7 @@
     body[data-theme="sunset"] #wtLiveSyncPill,
     body[data-theme="iron"] #wtLiveSyncPill { color: var(--text) !important; border-color: var(--green) !important; }
 
-    /* === v7.0-NYE: Nav pill stacking, themed Rest Bar & dynamic mobile viewport === */
+    /* === v7.0.1-NYE: Nav pill stacking, themed Rest Bar & dynamic mobile viewport === */
     html, body { min-height: 100vh; min-height: 100dvh; }
     .modal-sheet { max-height: 90vh; max-height: 90dvh; }
     .nav-btn { isolation: isolate; }
@@ -1167,7 +1167,7 @@
     .rest-timer-time { color: var(--blue) !important; }
     body[data-theme="light"] .rest-timer-bar { background: rgba(255,255,255,0.96) !important; }
 
-    /* === v7.0-NYE: Streaks, Daily Quests, Trophy Room, Confetti, Flex Card & NY 2027 Banner === */
+    /* === v7.0.1-NYE: Streaks, Daily Quests, Trophy Room, Confetti, Flex Card & NY 2027 Banner === */
     #wtConfettiCanvas {
       position: fixed; inset: 0; width: 100%; height: 100%;
       pointer-events: none; z-index: 140; display: none;
@@ -1268,6 +1268,91 @@
     @media (max-width: 360px) {
       .trophy-grid { grid-template-columns: repeat(2, 1fr); }
     }
+
+    /* === v7.0.1-NYE: Pro UI Alignment & Symmetry Pass === */
+    .header-actions { align-items: center; }
+    .header-actions .pill-btn, #wtLiveSyncPill {
+      height: 32px; display: inline-flex; align-items: center; justify-content: center;
+      box-sizing: border-box; line-height: 1;
+    }
+
+    /* Unified 40px Date Bar (Prev / Calendar Input / Next / Today) */
+    .date-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .date-nav {
+      display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;
+    }
+    .icon-btn {
+      width: 40px; height: 40px; min-width: 40px; min-height: 40px;
+      border-radius: 11px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 18px; line-height: 1; flex-shrink: 0;
+    }
+    .date-input {
+      height: 40px; flex: 1; min-width: 0;
+      border-radius: 11px; padding: 0 12px;
+      font-size: 13.5px; font-weight: 700;
+      text-align: center; box-sizing: border-box;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #todayJumpBtn {
+      height: 40px; padding: 0 14px; border-radius: 11px;
+      font-size: 12.5px; font-weight: 700; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Crisp equal-height Day Strip */
+    .day-strip { gap: 5px; }
+    .day-chip {
+      min-height: 46px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 1px;
+      padding: 5px 2px; border-radius: 10px;
+    }
+
+    /* Split Action Row (Rest / Add Exercise) */
+    #toggleRestModeBtn, #openAddExBtn {
+      min-height: 40px; border-radius: 11px; padding: 6px 10px;
+      font-size: 12px; line-height: 1.2; text-align: center;
+    }
+
+    /* Live Session Bar & Rest Presets */
+    .live-session-bar {
+      display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+      padding: 9px 11px; border-radius: 11px;
+    }
+    .live-session-bar > div:first-child {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .live-session-bar > div:last-child {
+      display: flex; gap: 5px; flex-wrap: nowrap; align-items: center; justify-content: space-between;
+    }
+    .rest-toggle-btn {
+      height: 30px; padding: 0 8px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; white-space: nowrap; flex: 1;
+    }
+    #toggleRestTimerBtn { flex: 1.45; }
+
+    /* Symmetrical 3-column QoL Toolbar (no orphan button on row 2) */
+    .qol-toolbar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      margin-bottom: 10px;
+    }
+    .qol-toolbar .mini-btn {
+      height: 34px; padding: 0 6px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11.5px; width: 100%; overflow: hidden; text-overflow: ellipsis;
+    }
+    #dupPrevSundayBtn { grid-column: 1 / -1; }
+
+    /* Exercise Card Alignment */
+    .check-btn { width: 42px; height: 42px; min-width: 42px; min-height: 42px; border-radius: 11px; }
+    .ex-actions .mini-btn {
+      height: 32px; padding: 0 9px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
@@ -1353,7 +1438,7 @@
       <div class="header-actions">
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data&nbsp;/&nbsp;Plan</button>
-        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v7.0</span>
+        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v7.0.1</span>
       </div>
     </header>
 
@@ -1492,7 +1577,7 @@
             </div>
             <span class="muted" id="workoutProgressText">0 / 0 done</span>
           </div>
-          <div class="live-session-bar" id="liveSessionBar"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="live-stat">Sets: <span id="liveSetsVal">0</span></span><span class="live-stat">Vol: <span id="liveVolVal">0 kg</span></span><span class="live-stat">PRs: <span id="livePrVal">0</span></span></div><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><button class="rest-toggle-btn" data-rest-preset="60">60s</button><button class="rest-toggle-btn" data-rest-preset="90">90s</button><button class="rest-toggle-btn" data-rest-preset="120">120s</button><button class="rest-toggle-btn" id="toggleWakeLockBtn" title="Keep screen awake during workout">📱 Awake</button><button class="rest-toggle-btn on" id="toggleRestTimerBtn" title="Toggle auto rest timer">⏱ ON</button></div></div><div class="qol-toolbar"><button class="mini-btn blue" id="copyLastWorkoutBtn" type="button">↺ Copy Last Matching Split</button><button class="mini-btn" id="clearChecksBtn" type="button" title="Uncheck exercises while keeping weights &amp; sets">☐ Clear Checks</button><button class="mini-btn blue" id="markAllDoneBtn" type="button" title="Mark remaining exercises done today">☑ Mark All Done</button><button class="mini-btn" id="dupPrevSundayBtn" type="button" style="display:none;">📋 Prefill Last Sunday Check-In</button></div>
+          <div class="live-session-bar" id="liveSessionBar"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="live-stat">Sets: <span id="liveSetsVal">0</span></span><span class="live-stat">Vol: <span id="liveVolVal">0 kg</span></span><span class="live-stat">PRs: <span id="livePrVal">0</span></span></div><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><button class="rest-toggle-btn" data-rest-preset="60">60s</button><button class="rest-toggle-btn" data-rest-preset="90">90s</button><button class="rest-toggle-btn" data-rest-preset="120">120s</button><button class="rest-toggle-btn" id="toggleWakeLockBtn" title="Keep screen awake during workout">📱 Awake</button><button class="rest-toggle-btn on" id="toggleRestTimerBtn" title="Toggle auto rest timer">⏱ ON</button></div></div><div class="qol-toolbar"><button class="mini-btn blue" id="copyLastWorkoutBtn" type="button" title="Copy Last Matching Split">↺ Copy Last</button><button class="mini-btn" id="clearChecksBtn" type="button" title="Uncheck exercises while keeping weights &amp; sets">☐ Clear</button><button class="mini-btn blue" id="markAllDoneBtn" type="button" title="Mark remaining exercises done today">☑ All Done</button><button class="mini-btn" id="dupPrevSundayBtn" type="button" style="display:none;">📋 Prefill Last Sunday Check-In</button></div>
           <div id="exerciseList"></div>
         </div>
 
@@ -1646,7 +1731,7 @@
           <div id="monthlyTransformBox"></div>
         </div>
 
-        <!-- TROPHY ROOM / ACHIEVEMENT BADGES (v7.0-NYE) -->
+        <!-- TROPHY ROOM / ACHIEVEMENT BADGES (v7.0.1-NYE) -->
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">🏅 Trophy Room (Achievements)</h3>
@@ -1804,7 +1889,7 @@
           <button class="pill-btn" id="toggleRestSoundBtn" type="button">ON</button>
         </div>
         <div class="backup-meta-tag" id="storageQuotaLine">Storage: calculating...</div>
-        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v7.0-NYE • sw: workout-tracker-pwa-v7.0</div>
+        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v7.0.1-NYE • sw: workout-tracker-pwa-v7.0.1</div>
         <div class="backup-meta-tag" id="capNativeStatusLine">Runtime: Browser PWA</div>
         <div class="backup-meta-tag" id="modalBackupStale">Last backup: never</div>
       </div>
@@ -1851,15 +1936,15 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v7.0-NYE</span>
+          <span class="badge" id="appVersionBadge">v7.0.1-NYE</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v7.0-NYE. Updates never touch your workouts or selfies.
+          Running built-in v7.0.1-NYE. Updates never touch your workouts or selfies.
         </div>
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v7.0-NYE</span>
+            <span class="badge" id="currentChangelogVer">v7.0.1-NYE</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -2030,7 +2115,7 @@
     </div>
   </div>
 
-  <!-- GYM FLEX CARD PNG MODAL (v7.0-NYE) -->
+  <!-- GYM FLEX CARD PNG MODAL (v7.0.1-NYE) -->
   <div class="modal-backdrop" id="flexCardModal">
     <div class="modal-sheet">
       <div class="card-header">
@@ -2064,12 +2149,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v7.0-NYE';
+      const APP_VERSION = 'v7.0.1-NYE';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'New Year 2027 Special Edition: Workout Streak engine with Sunday grace + 1x weekly Freeze Shield and up to 2.0x RPG XP streak multipliers',
-        'Daily Quests & Bonus Chest (+100 XP), 12 unlockable Trophy Room badges (Monthly tab), PR/Rank-Up/Full-Clear confetti celebrations & haptic feedback',
-        'Shareable Gym Flex Card (PNG generator) for WhatsApp/Instagram + New Year 2027 Goal tracker + built-in Capacitor native bridge (lock-screen rest alerts, haptics, local file backups & self-hosted GitHub OTA)'
+        'Pro UI Polish: Unified 40px height & alignment for Date Picker, Prev/Next arrows & Today button; balanced single-row QoL toolbar; uniform button heights across Header, Live Bar & Exercise Cards',
+        'Calculator Fixes: Plate Calculator now supports 0 kg bar (machines/sleds) & shows exact loaded weight; Warm-up Calculator deduplicates ramp-up sets cleanly',
+        'OTA Update Ready: Dynamic GitHub OTA manifest resolution for Workout-Tracker-Beta & main repos'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -5787,26 +5872,36 @@
       document.getElementById('openWarmupCalcBtn').addEventListener('click', function() { openCalcModal('warmup'); });
       document.getElementById('closeCalcModalBtn').addEventListener('click', function() { document.getElementById('calcModal').classList.remove('open'); });
       document.getElementById('runPlateCalcBtn').addEventListener('click', function() {
-        var target = parseFloat(document.getElementById('plateTargetKg').value) || 0;
-        var bar = parseFloat(document.getElementById('plateBarKg').value) || 20;
+        var targetRaw = parseFloat(document.getElementById('plateTargetKg').value);
+        var barRaw = parseFloat(document.getElementById('plateBarKg').value);
+        var target = isNaN(targetRaw) ? 0 : Math.max(0, targetRaw);
+        var bar = isNaN(barRaw) ? 20 : Math.max(0, barRaw);
+        if (target <= 0) {
+          document.getElementById('plateCalcResult').textContent = 'Enter a target weight above 0 kg.';
+          return;
+        }
         var perSide = Math.round(((target - bar) / 2) * 100) / 100;
         if (perSide <= 0) {
-          document.getElementById('plateCalcResult').textContent = 'Target is at or below bar weight (' + bar + ' kg).';
+          document.getElementById('plateCalcResult').textContent = 'Target (' + target + ' kg) is at or below bar weight (' + bar + ' kg). No plates needed.';
           return;
         }
         var plates = [25, 20, 15, 10, 5, 2.5, 1.25];
         var rem = perSide;
+        var loadedPerSide = 0;
         var parts = [];
         plates.forEach(function(p) {
           var cnt = Math.floor(rem / p + 1e-6);
           if (cnt > 0) {
-            parts.push(cnt + '×' + p + 'kg');
+            parts.push(cnt + ' × ' + p + ' kg');
+            loadedPerSide = Math.round((loadedPerSide + cnt * p) * 100) / 100;
             rem = Math.round((rem - cnt * p) * 100) / 100;
           }
         });
+        var actualTotal = Math.round((bar + loadedPerSide * 2) * 100) / 100;
         document.getElementById('plateCalcResult').textContent =
-          'Per side: ' + (parts.length ? parts.join(', ') : 'None') +
-          (rem > 0 ? ' (Remainder: ' + rem + ' kg)' : '');
+          'Per side (' + loadedPerSide + ' kg): ' + (parts.length ? parts.join(' + ') : 'None') +
+          '\nTotal loaded: ' + actualTotal + ' kg (Bar: ' + bar + ' kg)' +
+          (rem > 0 ? '\nNote: ' + rem + ' kg/side cannot be made with standard 1.25 kg+ plates.' : '');
       });
       document.getElementById('runWarmupCalcBtn').addEventListener('click', function() {
         var topW = parseFloat(document.getElementById('warmupTopKg').value) || 0;
@@ -5814,19 +5909,29 @@
           document.getElementById('warmupCalcResult').textContent = 'Enter a top working set weight above 0 kg.';
           return;
         }
-        var barW = parseFloat(document.getElementById('plateBarKg').value) || 20;
+        var barRaw = parseFloat(document.getElementById('plateBarKg').value);
+        var barW = isNaN(barRaw) ? 20 : Math.max(0, barRaw);
         var round25 = function(x) { return Math.round(x / 2.5) * 2.5; };
-        if (topW <= barW) {
-          document.getElementById('warmupCalcResult').textContent = '• Lighter dumbbell / empty bar × 10 reps\n• ' + topW + ' kg working set';
+        if (barW > 0 && topW <= barW) {
+          document.getElementById('warmupCalcResult').textContent =
+            '• Light dumbbells / mobility × 10 reps\n• ' + topW + ' kg working set';
           return;
         }
-        var lines = [
-          '• Bar only (' + barW + ' kg) × 10 reps',
-          '• ' + Math.max(barW, round25(topW * 0.5)) + ' kg (~50%) × 6 reps',
-          '• ' + Math.max(barW, round25(topW * 0.7)) + ' kg (~70%) × 4 reps',
-          '• ' + Math.max(barW, round25(topW * 0.85)) + ' kg (~85%) × 2 reps'
+        var steps = [];
+        if (barW > 0) steps.push({ w: barW, lbl: 'Bar only (' + barW + ' kg) × 10 reps' });
+        var pcts = [
+          { p: 0.5, r: 6, tag: '~50%' },
+          { p: 0.7, r: 4, tag: '~70%' },
+          { p: 0.85, r: 2, tag: '~85%' }
         ];
-        document.getElementById('warmupCalcResult').textContent = lines.join('\n');
+        pcts.forEach(function(it) {
+          var w = Math.max(barW, round25(topW * it.p));
+          if (w > 0 && w < topW && !steps.some(function(s) { return s.w === w; })) {
+            steps.push({ w: w, lbl: w + ' kg (' + it.tag + ') × ' + it.r + ' reps' });
+          }
+        });
+        steps.push({ w: topW, lbl: topW + ' kg — Working Set' });
+        document.getElementById('warmupCalcResult').textContent = steps.map(function(s) { return '• ' + s.lbl; }).join('\n');
       });
       if (state.theme) applyAppTheme(state.theme);
             const INFO_DOCS = {
@@ -5935,7 +6040,7 @@
       }
       redirectToCurrentDay();
 
-      // === v7.0-NYE PRESETS, RPG XP & QoL ENGINE ===
+      // === v7.0.1-NYE PRESETS, RPG XP & QoL ENGINE ===
       const PRESET_CATALOG = {
         ppl_6day: {
           id: 'ppl_6day',
@@ -6446,7 +6551,7 @@
       });
 
 
-      // === v7.0-NYE QoL ENHANCEMENTS ===
+      // === v7.0.1-NYE QoL ENHANCEMENTS ===
       let lastUndoSnapshot = null;
       function saveUndoSnapshot() {
         try {
@@ -6520,7 +6625,7 @@
       }
 
 
-      // === v7.0-NYE FINAL QoL, SAFETY & ACCESSIBILITY ENGINE ===
+      // === v7.0.1-NYE FINAL QoL, SAFETY & ACCESSIBILITY ENGINE ===
       if (state.schemaVersion === undefined) state.schemaVersion = 700;
       if (state.restSoundEnabled === undefined) state.restSoundEnabled = false;
       if (!Array.isArray(state.recentSwaps)) state.recentSwaps = ['45° Back Extensions', 'Cable Fly (Mid)', 'Dumbbell Lateral Raises', 'Incline DB Press'];
@@ -6667,7 +6772,7 @@
           showToast(state.restSoundEnabled ? 'Rest chime ON' : 'Rest vibrate-only (silent)');
         });
       }
-      // === v7.0-NYE WALL-CLOCK TIMERS, WAKE LOCK, DYNAMIC PRESETS, SHARE BACKUP & UNDO ===
+      // === v7.0.1-NYE WALL-CLOCK TIMERS, WAKE LOCK, DYNAMIC PRESETS, SHARE BACKUP & UNDO ===
       // 1. Wall-clock Rest Timer (no drift when screen locks or app backgrounds)
       let restTimerEndAt = 0;
       startRestTimer = function(sec) {
@@ -7093,9 +7198,9 @@
 
 
       // =========================================================================
-      // === v7.0-NYE: CAPACITOR NATIVE BRIDGE, STREAKS, QUESTS, TROPHIES & FLEX CARD ===
+      // === v7.0.1-NYE: CAPACITOR NATIVE BRIDGE, STREAKS, QUESTS, TROPHIES & FLEX CARD ===
       // =========================================================================
-      const OTA_MANIFEST_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/ota-manifest.json';
+      const OTA_MANIFEST_URL = 'https://raw.githubusercontent.com/sachinnwl/Workout-Tracker-Beta/refs/heads/main/ota-manifest.json';
 
       const WTNative = (function() {
         var cap = window.Capacitor;
@@ -7866,7 +7971,7 @@
       // Boot milestone baseline silently before first render
       checkAndCelebrateMilestones();
 
-      // Final single renderToday with v7.0-NYE active
+      // Final single renderToday with v7.0.1-NYE active
       renderToday();
 
       renderChat();
