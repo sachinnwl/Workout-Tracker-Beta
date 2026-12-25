@@ -1,6 +1,6 @@
 {
   "name": "workout-tracker-shell",
-  "version": "7.0.0",
+  "version": "7.0.3",
   "private": true,
   "description": "Workout Tracker Native Android Shell (Capacitor 8 + Self-Hosted GitHub OTA)",
   "scripts": {
@@ -14,6 +14,7 @@
     "@capacitor/haptics": "^8.0.0",
     "@capacitor/local-notifications": "^8.0.0",
     "@capacitor/share": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0",
     "@capawesome/capacitor-live-update": "^8.0.0"
   },
   "devDependencies": {
