@@ -1,75 +1,89 @@
-name: Build Android APK (Capacitor 8)
+name: Publish Self-Hosted OTA Bundle & Sync Main PWA
 
 on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.json'
+      - 'icon-192.png'
+      - 'icon-512.png'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build-apk:
+  publish-ota:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - name: Package web bundle.zip & update ota-manifest.json
+        run: |
+          mkdir -p dist_ota
+          cp index.html dist_ota/
+          [ -f sw.js ] && cp sw.js dist_ota/
+          [ -f manifest.json ] && cp manifest.json dist_ota/
+          [ -f icon-192.png ] && cp icon-192.png dist_ota/
+          [ -f icon-512.png ] && cp icon-512.png dist_ota/
+          (cd dist_ota && zip -r ../bundle.zip .)
+          VER=$(grep -oP "const APP_VERSION = '\K[^']+" index.html | head -n 1)
+          VER="${VER:-v7.1-NYE}"
+          echo "Detected APP_VERSION=$VER"
+          echo "APP_VER=$VER" >> "$GITHUB_ENV"
+          cat <<EOF > ota-manifest.json
+          {
+            "version": "${VER}",
+            "url": "https://github.com/${{ github.repository }}/releases/download/ota-latest/bundle.zip",
+            "updatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+
+      - name: Upload bundle.zip to ota-latest Release
+        uses: softprops/action-gh-release@v3
         with:
-          node-version: 22
-          package-manager-cache: false
+          tag_name: ota-latest
+          name: Workout Tracker OTA Bundle (Latest)
+          files: bundle.zip
+          make_latest: false
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Install dependencies & sync Capacitor Android
+      - name: Commit updated ota-manifest.json
         run: |
-          npm install
-          npm run prepare-web
-          if [ ! -d "android" ]; then npx cap add android; fi
-          npx cap sync android
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ota-manifest.json
+          git diff --cached --quiet || git commit -m "chore(ota): update ota-manifest.json (${APP_VER})"
+          git push
 
-      - name: Patch Android system bars (dark status & navigation bars)
+      - name: Auto-sync PWA files to main WorkoutTracker repo
+        env:
+          SYNC_PWA_TOKEN: ${{ secrets.SYNC_PWA_TOKEN }}
         run: |
-          node -e '
-            const fs = require("fs");
-            const p = "android/app/src/main/res/values/styles.xml";
-            if (fs.existsSync(p)) {
-              let xml = fs.readFileSync(p, "utf8");
-              const items = [
-                "        <item name=\"android:statusBarColor\">#0b1020</item>",
-                "        <item name=\"android:navigationBarColor\">#0b1020</item>",
-                "        <item name=\"android:windowLightStatusBar\">false</item>",
-                "        <item name=\"android:windowLightNavigationBar\">false</item>",
-                "        <item name=\"android:windowBackground\">#0b1020</item>",
-                "    </style>"
-              ].join("\n");
-              xml = xml.replace(/<\/style>/, items);
-              fs.writeFileSync(p, xml, "utf8");
-              console.log("Patched styles.xml for dark system bars.");
-            }
-          '
-
-      - name: Build Android APK
-        run: |
-          cd android
-          chmod +x gradlew
-          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
-            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > release.keystore
-            ./gradlew assembleRelease \
-              -Pandroid.injected.signing.store.file="$(pwd)/release.keystore" \
-              -Pandroid.injected.signing.store.password="${{ secrets.ANDROID_KEYSTORE_PASS }}" \
-              -Pandroid.injected.signing.key.alias="${{ secrets.ANDROID_KEY_ALIAS }}" \
-              -Pandroid.injected.signing.key.password="${{ secrets.ANDROID_KEY_PASS }}"
-            cp app/build/outputs/apk/release/app-release.apk ../WorkoutTracker-release.apk
-          else
-            ./gradlew assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk ../WorkoutTracker-debug.apk
+          if [ -z "$SYNC_PWA_TOKEN" ]; then
+            echo "SYNC_PWA_TOKEN secret not set — skipping sync to sachinnwl/WorkoutTracker."
+            exit 0
           fi
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: WorkoutTracker-Android-APK
-          path: WorkoutTracker-*.apk
-          retention-days: 30
+          rm -rf /tmp/pwa-sync
+          git clone --depth 1 "https://x-access-token:${SYNC_PWA_TOKEN}@github.com/sachinnwl/WorkoutTracker.git" /tmp/pwa-sync
+          cp index.html /tmp/pwa-sync/
+          [ -f sw.js ] && cp sw.js /tmp/pwa-sync/
+          [ -f manifest.json ] && cp manifest.json /tmp/pwa-sync/
+          [ -f icon-192.png ] && cp icon-192.png /tmp/pwa-sync/
+          [ -f icon-512.png ] && cp icon-512.png /tmp/pwa-sync/
+          cd /tmp/pwa-sync
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          [ -f sw.js ] && git add sw.js
+          [ -f manifest.json ] && git add manifest.json
+          [ -f icon-192.png ] && git add icon-192.png
+          [ -f icon-512.png ] && git add icon-512.png
+          if git diff --cached --quiet; then
+            echo "sachinnwl/WorkoutTracker is already up to date."
+          else
+            git commit -m "chore(sync): auto-sync ${APP_VER:-v7.1-NYE} from Workout-Tracker-Beta"
+            git push origin HEAD
+            echo "Successfully auto-synced ${APP_VER:-v7.1-NYE} to sachinnwl/WorkoutTracker!"
+          fi
