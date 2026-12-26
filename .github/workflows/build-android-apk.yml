@@ -22,15 +22,44 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install dependencies & sync Capacitor Android
+      - name: Install dependencies & add Capacitor Android
         run: |
           npm install
           npm run prepare-web
           if [ ! -d "android" ]; then npx cap add android; fi
-          npx cap sync android
 
-      - name: Patch Android system bars (dark status & navigation bars)
+      - name: Generate Android Adaptive App Icons
+        if: hashFiles('icon-512.png') != ''
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
+          mkdir -p assets
+          python3 - <<'EOF'
+          from PIL import Image
+          src = Image.open('icon-512.png').convert('RGBA')
+          bg_color = src.getpixel((10, 10))
+          src.resize((1024, 1024), Image.LANCZOS).save('assets/icon-only.png')
+          Image.new('RGBA', (1024, 1024), bg_color).save('assets/icon-background.png')
+          fg = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+          inner = src.resize((740, 740), Image.LANCZOS)
+          fg.paste(inner, (142, 142), inner)
+          fg.save('assets/icon-foreground.png')
+          EOF
+          npx --yes @capacitor/assets generate --android
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Auto-increment versionCode, set versionName & patch system bars
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          VER=$(grep -oP "const APP_VERSION = '\K[^']+" index.html | head -n 1)
+          VER="${VER#v}"
+          VER="${VER:-7.1-NYE}"
+          VCODE=$((100 + RUN_NUMBER))
+          echo "Setting Android versionCode=$VCODE versionName=$VER"
+          sed -i -E "s/versionCode [0-9]+/versionCode ${VCODE}/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]+\"/versionName \"${VER}\"/" android/app/build.gradle
           node -e '
             const fs = require("fs");
             const p = "android/app/src/main/res/values/styles.xml";
@@ -51,20 +80,27 @@ jobs:
           '
 
       - name: Build Android APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
           cd android
           chmod +x gradlew
-          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
-            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > release.keystore
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > release.keystore
             ./gradlew assembleRelease \
               -Pandroid.injected.signing.store.file="$(pwd)/release.keystore" \
-              -Pandroid.injected.signing.store.password="${{ secrets.ANDROID_KEYSTORE_PASS }}" \
-              -Pandroid.injected.signing.key.alias="${{ secrets.ANDROID_KEY_ALIAS }}" \
-              -Pandroid.injected.signing.key.password="${{ secrets.ANDROID_KEY_PASS }}"
+              -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASS" \
+              -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASS"
             cp app/build/outputs/apk/release/app-release.apk ../WorkoutTracker-release.apk
+            echo "Built permanently signed WorkoutTracker-release.apk"
           else
             ./gradlew assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk ../WorkoutTracker-debug.apk
+            echo "Warning: Built unsigned/debug APK (signing secrets missing)"
           fi
 
       - name: Upload APK Artifact
