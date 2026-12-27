@@ -14,8 +14,8 @@
       "backgroundColor": "#0b1020"
     },
     "LiveUpdate": {
-      "readyTimeout": 10000,
-      "autoBlockRolledBackBundles": true,
+      "readyTimeout": 30000,
+      "autoBlockRolledBackBundles": false,
       "autoDeleteBundles": true
     },
     "LocalNotifications": {
