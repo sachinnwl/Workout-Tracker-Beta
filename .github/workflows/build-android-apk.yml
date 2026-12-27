@@ -3,6 +3,10 @@ name: Build Android APK (Capacitor 8)
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
     tags:
       - 'v*'
 
@@ -10,7 +14,48 @@ permissions:
   contents: write
 
 jobs:
+  check_version:
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+      app_ver: ${{ steps.check.outputs.app_ver }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Check if APP_VERSION changed
+        id: check
+        run: |
+          CURR_VER=$(grep -oP "const APP_VERSION = '\K[^']+" index.html | head -n 1)
+          if [ -z "$CURR_VER" ]; then
+            echo "ERROR: Could not detect APP_VERSION in index.html"
+            exit 1
+          fi
+          echo "app_ver=$CURR_VER" >> "$GITHUB_OUTPUT"
+
+          # Always build on manual runs or pushed v* tags
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            echo "Manual run or tag push detected. Building APK for $CURR_VER."
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Compare with previous commit on main
+          PREV_VER=$(git show HEAD~1:index.html 2>/dev/null | grep -oP "const APP_VERSION = '\K[^']+" | head -n 1 || echo "")
+          echo "Previous: $PREV_VER | Current: $CURR_VER"
+
+          if [ "$CURR_VER" != "$PREV_VER" ]; then
+            echo "APP_VERSION changed. Triggering APK build."
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "APP_VERSION unchanged. Skipping APK build."
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build-apk:
+    needs: check_version
+    if: needs.check_version.outputs.should_build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -55,12 +100,8 @@ jobs:
       - name: Auto-increment versionCode, set versionName & patch system bars
         env:
           RUN_NUMBER: ${{ github.run_number }}
+          RAW_VER: ${{ needs.check_version.outputs.app_ver }}
         run: |
-          RAW_VER=$(grep -oP "const APP_VERSION = '\K[^']+" index.html | head -n 1)
-          if [ -z "$RAW_VER" ]; then
-            echo "ERROR: Could not detect APP_VERSION in index.html"
-            exit 1
-          fi
           VER="${RAW_VER#v}"
           VCODE=$((100 + RUN_NUMBER))
           echo "APP_VER=$RAW_VER" >> "$GITHUB_ENV"
