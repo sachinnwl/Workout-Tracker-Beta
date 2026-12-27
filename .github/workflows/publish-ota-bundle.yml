@@ -10,10 +10,6 @@ on:
       - 'manifest.json'
       - 'icon-192.png'
       - 'icon-512.png'
-    paths-ignore:
-      - 'ota-manifest.json'
-      - 'sw.js'
-      - '**.md'
   workflow_dispatch:
 
 permissions:
