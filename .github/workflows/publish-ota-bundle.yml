@@ -20,74 +20,88 @@ jobs:
   publish-ota:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    - name: Package web bundle.zip & update ota-manifest.json
-      run: |
-        mkdir -p dist_ota
-        cp index.html dist_ota/
-        [ -f sw.js ] && cp sw.js dist_ota/
-        [ -f manifest.json ] && cp manifest.json dist_ota/
-        [ -f icon-192.png ] && cp icon-192.png dist_ota/
-        [ -f icon-512.png ] && cp icon-512.png dist_ota/
-        [ -f fuel-tracker.js ] && cp fuel-tracker.js dist_ota/
+      - name: Package web bundle.zip & update ota-manifest.json
+        run: |
+          mkdir -p dist_ota
+          cp index.html dist_ota/
+          [ -f sw.js ] && cp sw.js dist_ota/
+          [ -f manifest.json ] && cp manifest.json dist_ota/
+          [ -f icon-192.png ] && cp icon-192.png dist_ota/
+          [ -f icon-512.png ] && cp icon-512.png dist_ota/
+          [ -f fuel-tracker.js ] && cp fuel-tracker.js dist_ota/
           [ -f rpg-engine.js ] && cp rpg-engine.js dist_ota/
-        (cd dist_ota && zip -r ../bundle.zip .)
-        VER=$(grep -oP "const APP_VERSION = '\K[^']+" index.html | head -n 1)
-        VER="${VER:-v7.1-NYE}"
-        echo "Detected APP_VERSION=$VER"
-        echo "APP_VER=$VER" >> "$GITHUB_ENV"
-        cat <<EOF > ota-manifest.json
-        {
-          "version": "${VER}",
-          "url": "https://github.com/${{ github.repository }}/releases/download/ota-latest/bundle.zip",
-          "updatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-        }
-        EOF
+          (cd dist_ota && zip -r ../bundle.zip .)
 
-    - name: Upload bundle.zip to ota-latest Release
-      uses: softprops/action-gh-release@v3
-      with:
-        tag_name: ota-latest
-        name: Workout Tracker OTA Bundle (Latest)
-        files: bundle.zip
-        make_latest: false
+          VER=$(grep -oP "const APP_VERSION = '\K[^']+" index.html | head -n 1)
+          if [ -z "$VER" ]; then
+            echo "ERROR: Could not detect APP_VERSION in index.html"
+            exit 1
+          fi
+          echo "Detected APP_VERSION=$VER"
+          echo "APP_VER=$VER" >> "$GITHUB_ENV"
 
-    - name: Commit updated ota-manifest.json
-      run: |
-        git config user.name "github-actions[bot]"
-        git config user.email "github-actions[bot]@users.noreply.github.com"
-        git add ota-manifest.json
-        git diff --cached --quiet || git commit -m "chore(ota): update ota-manifest.json (${APP_VER})"
-        git push
+          cat <<EOF > ota-manifest.json
+          {
+            "version": "${VER}",
+            "url": "https://github.com/${{ github.repository }}/releases/download/ota-latest/bundle.zip",
+            "updatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
 
-    - name: Auto-sync PWA files to main WorkoutTracker repo
-      env:
-        SYNC_PWA_TOKEN: ${{ secrets.SYNC_PWA_TOKEN }}
-      run: |
-        if [ -z "$SYNC_PWA_TOKEN" ]; then
-          echo "SYNC_PWA_TOKEN secret not set - skipping sync to sachinnwl/WorkoutTracker."
-          exit 0
-        fi
-        git clone --depth 1 "https://x-access-token:${SYNC_PWA_TOKEN}@github.com/sachinnwl/WorkoutTracker.git" /tmp/pwa-sync
-        cp index.html /tmp/pwa-sync/
-        [ -f sw.js ] && cp sw.js /tmp/pwa-sync/
-        [ -f manifest.json ] && cp manifest.json /tmp/pwa-sync/
-        [ -f icon-192.png ] && cp icon-192.png /tmp/pwa-sync/
-        [ -f icon-512.png ] && cp icon-512.png /tmp/pwa-sync/
-        [ -f fuel-tracker.js ] && cp fuel-tracker.js /tmp/pwa-sync/
-          [ -f rpg-engine.js ] && cp rpg-engine.js /tmp/pwa-sync/
-        cd /tmp/pwa-sync
-        git config user.name "github-actions[bot]"
-        git config user.email "github-actions[bot]@users.noreply.github.com"
-        git add index.html
-        [ -f sw.js ] && git add sw.js
-        [ -f manifest.json ] && git add manifest.json
-        [ -f icon-192.png ] && git add icon-192.png
-        [ -f icon-512.png ] && git add icon-512.png
-        [ -f fuel-tracker.js ] && git add fuel-tracker.js
-          [ -f rpg-engine.js ] && git add rpg-engine.js
-        git diff --cached --quiet || (
-          git commit -m "chore(ota): sync PWA files (${APP_VER}) from Workout-Tracker-Beta"
+      - name: Upload bundle.zip to ota-latest Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ota-latest
+          name: Workout Tracker OTA Bundle (Latest)
+          files: bundle.zip
+          make_latest: false
+
+      - name: Publish versioned GitHub Release with Changelog
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.APP_VER }}
+          name: Workout Tracker ${{ env.APP_VER }}
+          files: bundle.zip
+          generate_release_notes: true
+          make_latest: true
+
+      - name: Commit updated ota-manifest.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ota-manifest.json
+          git diff --cached --quiet || git commit -m "chore(ota): update ota-manifest.json (${APP_VER})"
           git push
-        )
+
+      - name: Auto-sync PWA files to main WorkoutTracker repo
+        env:
+          SYNC_PWA_TOKEN: ${{ secrets.SYNC_PWA_TOKEN }}
+        run: |
+          if [ -z "$SYNC_PWA_TOKEN" ]; then
+            echo "SYNC_PWA_TOKEN secret not set - skipping sync to sachinnwl/WorkoutTracker."
+            exit 0
+          fi
+          git clone --depth 1 "https://x-access-token:${SYNC_PWA_TOKEN}@github.com/sachinnwl/WorkoutTracker.git" /tmp/pwa-sync
+          cp index.html /tmp/pwa-sync/
+          [ -f sw.js ] && cp sw.js /tmp/pwa-sync/
+          [ -f manifest.json ] && cp manifest.json /tmp/pwa-sync/
+          [ -f icon-192.png ] && cp icon-192.png /tmp/pwa-sync/
+          [ -f icon-512.png ] && cp icon-512.png /tmp/pwa-sync/
+          [ -f fuel-tracker.js ] && cp fuel-tracker.js /tmp/pwa-sync/
+          [ -f rpg-engine.js ] && cp rpg-engine.js /tmp/pwa-sync/
+          cd /tmp/pwa-sync
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          [ -f sw.js ] && git add sw.js
+          [ -f manifest.json ] && git add manifest.json
+          [ -f icon-192.png ] && git add icon-192.png
+          [ -f icon-512.png ] && git add icon-512.png
+          [ -f fuel-tracker.js ] && git add fuel-tracker.js
+          [ -f rpg-engine.js ] && git add rpg-engine.js
+          git diff --cached --quiet || (
+            git commit -m "chore(ota): sync PWA files (${APP_VER}) from Workout-Tracker-Beta"
+            git push
+          )
