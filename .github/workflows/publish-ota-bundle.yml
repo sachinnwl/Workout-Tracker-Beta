@@ -10,6 +10,7 @@ on:
       - 'icon-192.png'
       - 'icon-512.png'
       - 'fuel-tracker.js'
+      - 'rpg-engine.js'
   workflow_dispatch:
 
 permissions:
@@ -30,6 +31,7 @@ jobs:
         [ -f icon-192.png ] && cp icon-192.png dist_ota/
         [ -f icon-512.png ] && cp icon-512.png dist_ota/
         [ -f fuel-tracker.js ] && cp fuel-tracker.js dist_ota/
+          [ -f rpg-engine.js ] && cp rpg-engine.js dist_ota/
         (cd dist_ota && zip -r ../bundle.zip .)
         VER=$(grep -oP "const APP_VERSION = '\K[^']+" index.html | head -n 1)
         VER="${VER:-v7.1-NYE}"
@@ -74,6 +76,7 @@ jobs:
         [ -f icon-192.png ] && cp icon-192.png /tmp/pwa-sync/
         [ -f icon-512.png ] && cp icon-512.png /tmp/pwa-sync/
         [ -f fuel-tracker.js ] && cp fuel-tracker.js /tmp/pwa-sync/
+          [ -f rpg-engine.js ] && cp rpg-engine.js /tmp/pwa-sync/
         cd /tmp/pwa-sync
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -83,6 +86,7 @@ jobs:
         [ -f icon-192.png ] && git add icon-192.png
         [ -f icon-512.png ] && git add icon-512.png
         [ -f fuel-tracker.js ] && git add fuel-tracker.js
+          [ -f rpg-engine.js ] && git add rpg-engine.js
         git diff --cached --quiet || (
           git commit -m "chore(ota): sync PWA files (${APP_VER}) from Workout-Tracker-Beta"
           git push
