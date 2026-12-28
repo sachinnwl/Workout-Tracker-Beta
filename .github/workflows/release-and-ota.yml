@@ -30,7 +30,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -61,7 +61,7 @@ jobs:
 
             echo ""
             echo "### Included Assets"
-            echo "- **\`WorkoutTracker-release.apk\`** — Full Android app (includes native Health Connect support)."
+            echo "- **\`WorkoutTracker-release.apk\`** — Signed Android APK (with native Health Connect support)."
             echo "- **\`bundle.zip\`** — Self-hosted OTA web bundle (auto-delivered inside the app)."
           } > RELEASE_NOTES.md
 
@@ -72,23 +72,31 @@ jobs:
           NEW_VERSION: ${{ steps.ver.outputs.version }}
           REPO_NAME: ${{ github.repository }}
         run: |
-          sed -i -E "s/(APP_VERSION\s*=\s*['\"])[^'\"]+(['\"])/\1${NEW_VERSION}\2/" index.html || true
-          sed -i -E "s/(CACHE_NAME\s*=\s*['\"]workout-tracker-)[^'\"]+(['\"])/\1${NEW_VERSION}\2/" sw.js || true
+          if grep -q "APP_VERSION" index.html; then
+            sed -i -E "s/(const APP_VERSION[[:space:]]*=[[:space:]]*')([^']+)(')/\1${NEW_VERSION}\3/g" index.html
+            sed -i -E "s/(APP_VERSION[[:space:]]*=[[:space:]]*\")([^\"]+)(\")/\1${NEW_VERSION}\3/g" index.html
+          fi
+
+          if [ -f sw.js ]; then
+            sed -i -E "s/(CACHE_NAME[[:space:]]*=[[:space:]]*['\"])([^'\"]+)(['\"])/\1wt-${NEW_VERSION}\3/g" sw.js
+          fi
 
           cat <<EOF > ota-manifest.json
           {
             "version": "${NEW_VERSION}",
-            "url": "https://github.com/${REPO_NAME}/releases/download/ota-latest/bundle.zip"
+            "url": "https://github.com/${REPO_NAME}/releases/download/ota-latest/bundle.zip",
+            "updatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           EOF
 
       - name: Package OTA bundle.zip
         run: |
-          mkdir -p ota_dist
+          rm -rf dist_ota bundle.zip
+          mkdir -p dist_ota
           for f in *.html *.js *.css manifest.json icon-*.png; do
-            [ -f "$f" ] && cp "$f" ota_dist/
+            [ -f "$f" ] && cp "$f" dist_ota/
           done
-          (cd ota_dist && zip -r ../bundle.zip .)
+          (cd dist_ota && zip -r ../bundle.zip .)
 
       - name: Commit bumped version files to main
         env:
@@ -103,16 +111,36 @@ jobs:
           fi
 
       - name: Update rolling ota-latest release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ota-latest
-          name: OTA Latest Bundle
+          name: Workout Tracker OTA Bundle (Latest)
           body: "Rolling latest OTA web bundle (**${{ steps.ver.outputs.version }}**) for in-app live updates."
           files: bundle.zip
           make_latest: false
 
+      - name: Auto-sync PWA files to main WorkoutTracker repo
+        env:
+          SYNC_PWA_TOKEN: ${{ secrets.SYNC_PWA_TOKEN }}
+          NEW_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          if [ -z "$SYNC_PWA_TOKEN" ]; then
+            echo "SYNC_PWA_TOKEN secret not set - skipping sync."
+            exit 0
+          fi
+          rm -rf /tmp/pwa-sync
+          git clone --depth 1 "https://x-access-token:${SYNC_PWA_TOKEN}@github.com/sachinnwl/WorkoutTracker.git" /tmp/pwa-sync
+          for f in *.html *.js *.css manifest.json icon-*.png; do
+            [ -f "$f" ] && cp "$f" /tmp/pwa-sync/
+          done
+          cd /tmp/pwa-sync
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git diff --cached --quiet || (git commit -m "chore(ota): sync PWA files (${NEW_VERSION}) from Workout-Tracker-Beta" && git push)
+
       - name: Upload OTA bundle & notes for APK release job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-bundle
           path: |
@@ -125,22 +153,23 @@ jobs:
 
     steps:
       - name: Checkout latest main (with bumped version)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
       - name: Download OTA bundle & release notes
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-bundle
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
+          package-manager-cache: false
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -148,57 +177,100 @@ jobs:
       - name: Install dependencies & copy web assets to www
         run: |
           npm install --legacy-peer-deps
+          rm -rf www
           mkdir -p www
-          for f in *.html *.js *.css manifest.json icon-*.png; do
+          for f in *.html *.js *.css manifest.json ota-manifest.json icon-*.png; do
             [ -f "$f" ] && cp "$f" www/
           done
+          if [ ! -d "android" ]; then npx cap add android; fi
 
-      - name: Add Android platform & sync Capacitor
+      - name: Generate Android Adaptive App Icons
+        if: hashFiles('icon-512.png') != ''
         run: |
-          npx cap add android
-          npx cap sync android
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
+          mkdir -p assets
+          python3 - <<'EOF'
+          from PIL import Image
+          src = Image.open('icon-512.png').convert('RGBA')
+          bg_color = src.getpixel((10, 10))
+          src.resize((1024, 1024), Image.LANCZOS).save('assets/icon-only.png')
+          Image.new('RGBA', (1024, 1024), bg_color).save('assets/icon-background.png')
+          fg = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+          inner = src.resize((740, 740), Image.LANCZOS)
+          fg.paste(inner, (142, 142), inner)
+          fg.save('assets/icon-foreground.png')
+          EOF
+          npx --yes @capacitor/assets generate --android
 
-      - name: Patch versionCode, versionName & minSdkVersion 26
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Patch versionCode, versionName, minSdkVersion 26 & dark system bars
         env:
-          NEW_VERSION: ${{ needs.ota-and-version.outputs.version }}
-          BUILD_NUM: ${{ github.run_number }}
+          RAW_VER: ${{ needs.ota-and-version.outputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
-          VERSION_CODE=$((100 + BUILD_NUM))
-          sed -i -E "s/versionCode [0-9]+/versionCode ${VERSION_CODE}/" android/app/build.gradle
-          sed -i -E "s/versionName \"[^\"]+\"/versionName \"${NEW_VERSION}\"/" android/app/build.gradle
+          VER="${RAW_VER#v}"
+          VCODE=$((100 + RUN_NUMBER))
+          sed -i -E "s/versionCode [0-9]+/versionCode ${VCODE}/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]+\"/versionName \"${VER}\"/" android/app/build.gradle
           if [ -f android/variables.gradle ]; then
             sed -i -E "s/minSdkVersion = [0-9]+/minSdkVersion = 26/" android/variables.gradle
           fi
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/res/values/styles.xml";
+            if (fs.existsSync(p)) {
+              let xml = fs.readFileSync(p, "utf8");
+              const items = [
+                "        <item name=\"android:statusBarColor\">#0b1020</item>",
+                "        <item name=\"android:navigationBarColor\">#0b1020</item>",
+                "        <item name=\"android:windowLightStatusBar\">false</item>",
+                "        <item name=\"android:windowLightNavigationBar\">false</item>",
+                "        <item name=\"android:windowBackground\">#0b1020</item>",
+                "    </style>"
+              ].join("\n");
+              xml = xml.replace(/<\/style>/, items);
+              fs.writeFileSync(p, xml, "utf8");
+            }
+          '
 
       - name: Build Android APK
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
           cd android
           chmod +x gradlew
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > app/release-keystore.jks
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > release.keystore
             ./gradlew assembleRelease \
-              -Pandroid.injected.signing.store.file="$PWD/app/release-keystore.jks" \
-              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+              -Pandroid.injected.signing.store.file="$(pwd)/release.keystore" \
+              -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASS" \
+              -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASS"
             cp app/build/outputs/apk/release/app-release.apk ../WorkoutTracker-release.apk
           else
             ./gradlew assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk ../WorkoutTracker-release.apk
+            cp app/build/outputs/apk/debug/app-debug.apk ../WorkoutTracker-debug.apk
           fi
 
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: WorkoutTracker-Android-APK
+          path: WorkoutTracker-*.apk
+          retention-days: 30
+
       - name: Publish complete GitHub Release (Changelog + bundle.zip + APK)
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.ota-and-version.outputs.version }}
           name: Workout Tracker ${{ needs.ota-and-version.outputs.version }}
           body_path: RELEASE_NOTES.md
           make_latest: true
           files: |
-            WorkoutTracker-release.apk
+            WorkoutTracker-*.apk
             bundle.zip
