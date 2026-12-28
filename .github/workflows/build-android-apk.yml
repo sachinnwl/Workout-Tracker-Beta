@@ -7,6 +7,11 @@ on:
       - main
     paths:
       - 'index.html'
+      - 'app.js'
+      - 'styles.css'
+      - 'plan-data.js'
+      - 'storage.js'
+      - 'sunday.js'
     tags:
       - 'v*'
 
@@ -27,9 +32,12 @@ jobs:
       - name: Check if APP_VERSION changed
         id: check
         run: |
-          CURR_VER=$(grep -oP "const APP_VERSION = '\K[^']+" index.html | head -n 1)
+          CURR_VER=$(grep -oP "const APP_VERSION = '\K[^']+" index.html | head -n 1 || echo "")
           if [ -z "$CURR_VER" ]; then
-            echo "ERROR: Could not detect APP_VERSION in index.html"
+            CURR_VER=$(grep -oP '"version"\s*:\s*"\K[^"]+' ota-manifest.json 2>/dev/null | head -n 1 || echo "")
+          fi
+          if [ -z "$CURR_VER" ]; then
+            echo "ERROR: Could not detect APP_VERSION in index.html or ota-manifest.json"
             exit 1
           fi
           echo "app_ver=$CURR_VER" >> "$GITHUB_OUTPUT"
@@ -45,11 +53,11 @@ jobs:
           PREV_VER=$(git show HEAD~1:index.html 2>/dev/null | grep -oP "const APP_VERSION = '\K[^']+" | head -n 1 || echo "")
           echo "Previous: $PREV_VER | Current: $CURR_VER"
 
-          if [ "$CURR_VER" != "$PREV_VER" ]; then
-            echo "APP_VERSION changed. Triggering APK build."
+          if [ "$CURR_VER" != "$PREV_VER" ] || git diff --name-only HEAD~1 HEAD | grep -Eq '^(index\.html|app\.js|styles\.css|plan-data\.js|storage\.js|sunday\.js)$'; then
+            echo "Version or split web files changed. Triggering APK build."
             echo "should_build=true" >> "$GITHUB_OUTPUT"
           else
-            echo "APP_VERSION unchanged. Skipping APK build."
+            echo "No relevant changes. Skipping APK build."
             echo "should_build=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -70,12 +78,15 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install dependencies & add Capacitor Android
+      - name: Install dependencies & copy split web assets to www
         run: |
           npm install
           rm -rf www
           mkdir -p www
-          cp index.html styles.css plan-data.js storage.js sunday.js app.js fuel-tracker.js rpg-engine.js sw.js manifest.json www/
+          cp index.html styles.css plan-data.js storage.js sunday.js app.js www/
+          for f in fuel-tracker.js rpg-engine.js sw.js manifest.json ota-manifest.json; do
+            [ -f "$f" ] && cp "$f" www/
+          done
           cp -f icon-*.png www/ 2>/dev/null || true
           ls -la www
           if [ ! -d "android" ]; then npx cap add android; fi
@@ -171,3 +182,4 @@ jobs:
           files: WorkoutTracker-*.apk
           generate_release_notes: true
           make_latest: true
+
