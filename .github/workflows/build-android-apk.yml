@@ -12,6 +12,7 @@ on:
       - 'plan-data.js'
       - 'storage.js'
       - 'sunday.js'
+      - 'readiness-engine.js'
     tags:
       - 'v*'
 
@@ -53,7 +54,7 @@ jobs:
           PREV_VER=$(git show HEAD~1:index.html 2>/dev/null | grep -oP "const APP_VERSION = '\K[^']+" | head -n 1 || echo "")
           echo "Previous: $PREV_VER | Current: $CURR_VER"
 
-          if [ "$CURR_VER" != "$PREV_VER" ] || git diff --name-only HEAD~1 HEAD | grep -Eq '^(index\.html|app\.js|styles\.css|plan-data\.js|storage\.js|sunday\.js)$'; then
+          if [ "$CURR_VER" != "$PREV_VER" ] || git diff --name-only HEAD~1 HEAD | grep -Eq '^(index\.html|app\.js|styles\.css|plan-data\.js|storage\.js|sunday\.js|readiness-engine\.js)$'; then
             echo "Version or split web files changed. Triggering APK build."
             echo "should_build=true" >> "$GITHUB_OUTPUT"
           else
@@ -84,7 +85,7 @@ jobs:
           rm -rf www
           mkdir -p www
           cp index.html styles.css plan-data.js storage.js sunday.js app.js www/
-          for f in fuel-tracker.js rpg-engine.js sw.js manifest.json ota-manifest.json; do
+          for f in fuel-tracker.js rpg-engine.js readiness-engine.js sw.js manifest.json ota-manifest.json; do
             [ -f "$f" ] && cp "$f" www/
           done
           cp -f icon-*.png www/ 2>/dev/null || true
