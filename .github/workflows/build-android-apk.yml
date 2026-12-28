@@ -73,7 +73,11 @@ jobs:
       - name: Install dependencies & add Capacitor Android
         run: |
           npm install
-          npm run prepare-web
+          rm -rf www
+          mkdir -p www
+          cp index.html styles.css plan-data.js storage.js sunday.js app.js fuel-tracker.js rpg-engine.js sw.js manifest.json www/
+          cp -f icon-*.png www/ 2>/dev/null || true
+          ls -la www
           if [ ! -d "android" ]; then npx cap add android; fi
 
       - name: Generate Android Adaptive App Icons
