@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wt-v8.1.20261228.0301-b0e46ed';
+const CACHE_NAME = 'wt-v8.1.20261228.1003-75f6b2e';
 const ASSETS = [
   './',
   './index.html',
